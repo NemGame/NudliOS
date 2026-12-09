@@ -1,37 +1,43 @@
-#include "uart.h"
-
 #include "libs/bare.h"
-
-#if defined(__x86_64__)
-static void put_screen(const char *str)
-{
-    volatile unsigned short *video_memory = (volatile unsigned short *)0xb8000;
-
-    while (*str) {
-        *video_memory++ = (unsigned short)(0x0f00 | (unsigned char)*str++);
-    }
-}
-#endif
+#include "libs/acpi.h"
+#include "libs/string.h"
+#include "libs/screen.h"
+#include "libs/keyboard.h"
 
 void kernel_main(void)
 {
-#if defined(__x86_64__)
-    put_screen("Hello world!");
-#endif
-    put_uart("Hello world!\n");
+    put_screen("Hello, World!\n");
+
+    int extended = 0;
+    int pause_bytes = 0;
 
     for (;;) {
-        // If page-down is pressed, restart the pc
-        if (inb(0x60) == 0xe0) {
-            outb(0x64, 0xfe);
-        }
-        // page up -> stop pc
-        if (inb(0x60) == 0xe1) {
-            outb(0x64, 0xf4);
-        }
-        // Wait for F12 to be pressed
-        if (inb(0x60) == 0x58) {
-            break;
+        unsigned char scancode = keyboard_read_scancode();
+
+        if (pause_bytes != 0)                     {               --pause_bytes;   continue; }
+        if (scancode == 0xe1)                     { extended = 0; pause_bytes = 5; continue; }
+        if (scancode == 0xe0)                     { extended = 1;                  continue; }
+        if (scancode == 0xfa || scancode == 0xfe) { extended = 0;                  continue; }
+        if ((scancode & 0x80) != 0)               { extended = 0;                  continue; }
+
+        unsigned int keycode = (extended ? 0xe000 : 0) | scancode;
+        extended = 0;
+
+        char buffer[11];
+        put_screen(toHexString((int)keycode, buffer));
+        put_screen("\n");
+
+        if (keycode == 0xe049) {
+            put_screen("Powering off...\n");
+            if (acpi_power_off()) {
+                for (;;) {
+                    _asm_halt();
+                }
+            }
+            put_screen("ACPI shutdown unavailable\n");
+        } else if (keycode == 0xe051) {
+            put_screen("Restarting...\n");
+            keyboard_restart();
         }
     }
 }

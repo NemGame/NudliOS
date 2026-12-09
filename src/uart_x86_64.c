@@ -6,13 +6,13 @@
 
 static void uart_init(void)
 {
-    outb(COM1 + 1, 0x00);
-    outb(COM1 + 3, 0x80);
-    outb(COM1 + 0, 0x01);
-    outb(COM1 + 1, 0x00);
-    outb(COM1 + 3, 0x03);
-    outb(COM1 + 2, 0xc7);
-    outb(COM1 + 4, 0x0b);
+    _asm_outb(COM1 + 1, 0x00);
+    _asm_outb(COM1 + 3, 0x80);
+    _asm_outb(COM1 + 0, 0x01);
+    _asm_outb(COM1 + 1, 0x00);
+    _asm_outb(COM1 + 3, 0x03);
+    _asm_outb(COM1 + 2, 0xc7);
+    _asm_outb(COM1 + 4, 0x0b);
 }
 
 void put_uart(const char *str)
@@ -25,8 +25,8 @@ void put_uart(const char *str)
     }
 
     while (*str) {
-        while ((inb(COM1 + 5) & 0x20) == 0) {
+        while ((_asm_inb(COM1 + 5) & 0x20) == 0) {
         }
-        outb(COM1, (unsigned char)*str++);
+        _asm_outb(COM1, (unsigned char)*str++);
     }
 }

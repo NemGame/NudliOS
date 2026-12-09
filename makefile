@@ -16,6 +16,8 @@ X86_64_CC = $(X86_64_CROSS_COMPILE)gcc
 X86_64_AS = $(X86_64_CROSS_COMPILE)as
 X86_64_LD = $(X86_64_CROSS_COMPILE)ld
 
+VERSION := $(shell tr -d '\r\n' < VERSION)
+
 CFLAGS ?= -ffreestanding -O2
 ASFLAGS ?=
 LDFLAGS ?=
@@ -27,9 +29,18 @@ X86_64_LDFLAGS ?= -m elf_x86_64 --build-id=none
 
 all: kernel.img
 
-x86_64: $(X86_64_BIN_DIR)/kernel.elf
+X86_64_KERNEL := $(X86_64_BIN_DIR)/kernel_$(VERSION).elf
 
-kernel.o: $(SRC_DIR)/kernel.c $(SRC_DIR)/uart.h $(SRC_DIR)/libs/bare.h
+x86_64: $(X86_64_KERNEL)
+
+HEADERS := $(SRC_DIR)/uart.h \
+		   $(SRC_DIR)/libs/bare.h \
+		   $(SRC_DIR)/libs/acpi.h \
+		   $(SRC_DIR)/libs/keyboard.h \
+		   $(SRC_DIR)/libs/screen.h \
+		   $(SRC_DIR)/libs/string.h
+
+kernel.o: $(SRC_DIR)/kernel.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 uart.o: $(SRC_DIR)/uart.c $(SRC_DIR)/uart.h
@@ -47,7 +58,7 @@ kernel.img: kernel.elf
 $(X86_64_OBJ_DIR) $(X86_64_BIN_DIR):
 	mkdir -p $@
 
-$(X86_64_OBJ_DIR)/kernel.o: $(SRC_DIR)/kernel.c $(SRC_DIR)/uart.h $(SRC_DIR)/libs/bare.h | $(X86_64_OBJ_DIR)
+$(X86_64_OBJ_DIR)/kernel.o: $(SRC_DIR)/kernel.c $(HEADERS) | $(X86_64_OBJ_DIR)
 	$(X86_64_CC) $(X86_64_CFLAGS) -c $< -o $@
 
 $(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h | $(X86_64_OBJ_DIR)
@@ -56,8 +67,8 @@ $(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h | $(X86_64_
 $(X86_64_OBJ_DIR)/boot.o: $(SRC_DIR)/boot_x86_64.s | $(X86_64_OBJ_DIR)
 	$(X86_64_AS) $(X86_64_ASFLAGS) -o $@ $<
 
-$(X86_64_BIN_DIR)/kernel.elf: $(X86_64_OBJ_DIR)/boot.o $(X86_64_OBJ_DIR)/kernel.o $(X86_64_OBJ_DIR)/uart.o $(SRC_DIR)/linker-x86_64.ld | $(X86_64_BIN_DIR)
+$(X86_64_KERNEL): $(X86_64_OBJ_DIR)/boot.o $(X86_64_OBJ_DIR)/kernel.o $(X86_64_OBJ_DIR)/uart.o $(SRC_DIR)/linker-x86_64.ld VERSION | $(X86_64_BIN_DIR)
 	$(X86_64_LD) $(X86_64_LDFLAGS) -T $(SRC_DIR)/linker-x86_64.ld -o $@ $(filter %.o,$^)
 
 clean:
-	$(RM) boot.o kernel.o uart.o kernel.elf kernel.img boot-x86_64.o kernel-x86_64.o uart-x86_64.o kernel-x86_64.elf $(X86_64_OBJ_DIR)/boot.o $(X86_64_OBJ_DIR)/kernel.o $(X86_64_OBJ_DIR)/uart.o $(X86_64_BIN_DIR)/kernel.elf
+	$(RM) boot.o kernel.o uart.o kernel.elf kernel.img boot-x86_64.o kernel-x86_64.o uart-x86_64.o kernel-x86_64.elf $(X86_64_OBJ_DIR)/boot.o $(X86_64_OBJ_DIR)/kernel.o $(X86_64_OBJ_DIR)/uart.o $(X86_64_BIN_DIR)/kernel.elf $(X86_64_KERNEL)

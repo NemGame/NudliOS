@@ -10,6 +10,15 @@ multiboot2_header_start:
     .long 8
 multiboot2_header_end:
 
+.section .note.Xen,"a",@note
+.align 4
+    .long 4
+    .long 4
+    .long 18
+    .asciz "Xen"
+    .align 4
+    .long _start
+
 .section .text.boot,"ax"
 .code32
 .global _start

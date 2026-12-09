@@ -30,7 +30,7 @@ X86_64_LDFLAGS ?= -m elf_x86_64 --build-id=none
 
 all: kernel.img
 
-X86_64_KERNEL := $(X86_64_BIN_DIR)/kernel_$(VERSION).elf
+X86_64_KERNEL := $(X86_64_BIN_DIR)/kernel_v$(VERSION).elf
 
 x86_64: $(X86_64_KERNEL)
 

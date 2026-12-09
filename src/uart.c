@@ -1,6 +1,6 @@
 #include "uart.h"
 
-static const unsigned int UART_BASE = 0x101f1000;
+const unsigned int UART_BASE = 0x9000000;
 
 static void uart_putc(char c)
 {

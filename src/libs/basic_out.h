@@ -2,6 +2,7 @@
 #define LIBS_BASIC_OUT_H
 
 #include "../uart.h"
+
 #include "screen.h"
 
 #if defined(__x86_64__)
@@ -18,7 +19,7 @@ static void put_screen__x86_64(const char *str)
 #endif
 
 #if defined(__x86_64__)
-void put_screen(const char *str)
+static void put_screen(const char *str)
 {
     static unsigned int cursor;
     ScreenDevice *screen = get_active_screen();
@@ -39,12 +40,41 @@ void put_screen(const char *str)
     }
 }
 #elif defined(__aarch64__)
-void put_screen(const char *str) {
+static void put_screen(const char *str) {
     put_uart(str);
 }
 #endif
 
-void clear_screen(void)
+static void put_screen_int(int value) {
+    char buffer[12]; // Enough to hold -2147483648 and null terminator
+    int is_negative = value < 0;
+    unsigned int uvalue = is_negative ? -value : value;
+    int i = 0;
+
+    if (uvalue == 0) {
+        buffer[i++] = '0';
+    } else {
+        while (uvalue > 0) {
+            buffer[i++] = '0' + (uvalue % 10);
+            uvalue /= 10;
+        }
+        if (is_negative) {
+            buffer[i++] = '-';
+        }
+    }
+    buffer[i] = '\0';
+
+    // Reverse the string
+    for (int j = 0; j < i / 2; ++j) {
+        char temp = buffer[j];
+        buffer[j] = buffer[i - j - 1];
+        buffer[i - j - 1] = temp;
+    }
+
+    put_screen(buffer);
+}
+
+static void clear_screen(void)
 {
     ScreenDevice *screen = get_active_screen();
     if (screen == NULL) return;

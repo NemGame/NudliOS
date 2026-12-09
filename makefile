@@ -17,11 +17,12 @@ X86_64_AS = $(X86_64_CROSS_COMPILE)as
 X86_64_LD = $(X86_64_CROSS_COMPILE)ld
 
 VERSION := $(shell tr -d '\r\n' < VERSION)
+BUILD_NUMBER ?= $(shell tr -d '\r\n' < BUILD_NUMBER)
 
 CFLAGS ?= -ffreestanding -O2
 ASFLAGS ?=
 LDFLAGS ?=
-X86_64_CFLAGS ?= -m64 -O2 -ffreestanding -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -mno-red-zone
+X86_64_CFLAGS ?= -m64 -O2 -ffreestanding -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -mno-red-zone -DDEBUG_BUILD_NUMBER=$(BUILD_NUMBER) -DDEBUG_VERSION=$(VERSION)
 X86_64_ASFLAGS ?=
 X86_64_LDFLAGS ?= -m elf_x86_64 --build-id=none
 
@@ -38,6 +39,9 @@ HEADERS := $(SRC_DIR)/uart.h \
 		   $(SRC_DIR)/libs/acpi.h \
 		   $(SRC_DIR)/libs/keyboard.h \
 		   $(SRC_DIR)/libs/basic_out.h \
+		   $(SRC_DIR)/libs/basic_draw.h \
+		   $(SRC_DIR)/libs/heap.h \
+		   $(SRC_DIR)/libs/PCI.h \
 		   $(SRC_DIR)/libs/screen.h \
 		   $(SRC_DIR)/libs/string.h
 

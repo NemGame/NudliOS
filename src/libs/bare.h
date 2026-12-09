@@ -81,46 +81,4 @@ static inline unsigned int _asm_inl(unsigned short port) {
     #endif
 }
 
-static inline uint32_t pci_config_read32(uint8_t bus, uint8_t slot, uint8_t func, uint8_t offset) {
-    uint32_t address = (uint32_t)(
-        ((uint32_t)1 << 31)          | // Enable bit
-        ((uint32_t)bus << 16)        | // Bus number (0)
-        ((uint32_t)(slot & 0x1F) << 11) | // Device/Slot number (0-31)
-        ((uint32_t)(func & 0x07) << 8)  | // Function number (0-7)
-        (offset & 0xFC)                // Register offset (must be 4-byte aligned)
-    );
-
-
-    _asm_outl(0xCF8, address);
-    return _asm_inl(0xCFC);
-}
-
-static inline void scan_pci_bus(int bus, void (*callback)(uint8_t bus, uint8_t slot, uint8_t func, uint16_t vendor_id, uint16_t device_id)) {
-    for (uint8_t slot = 0; slot < 32; slot++) {
-        // Check function 0 first
-        uint32_t reg0 = pci_config_read32(bus, slot, 0, 0x00);
-        uint16_t vendor_id = reg0 & 0xFFFF;
-        if (vendor_id == 0xFFFF) continue; // No device in this slot
-
-        uint16_t device_id = (reg0 >> 16) & 0xFFFF;
-        callback(bus, slot, 0, vendor_id, device_id);
-        // Found device at 0:slot.0
-
-        // Check Header Type (offset 0x0C, bits 23:16) to see if multi-function
-        uint32_t reg3 = pci_config_read32(bus, slot, 0, 0x0C);
-        uint8_t header_type = (reg3 >> 16) & 0xFF;
-
-        if (header_type & 0x80) { // Bit 7 set = multi-function device
-            for (uint8_t func = 1; func < 8; func++) {
-                uint32_t f_reg0 = pci_config_read32(bus, slot, func, 0x00);
-                if ((f_reg0 & 0xFFFF) != 0xFFFF) {
-                    uint16_t f_vendor_id = f_reg0 & 0xFFFF;
-                    uint16_t f_device_id = (f_reg0 >> 16) & 0xFFFF;
-                    callback(bus, slot, func, f_vendor_id, f_device_id);
-                }
-            }
-        }
-    }
-}
-
 #endif // LIBS_BARE_H

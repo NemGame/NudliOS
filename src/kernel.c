@@ -1,3 +1,17 @@
+#define STRINGIFY_IMPL(value) #value
+#define STRINGIFY(value) STRINGIFY_IMPL(value)
+#include <stddef.h>
+#include "libs/heap.h"
+#define new(T, N) ((T*)kmalloc(sizeof(T) * (N)))
+
+void memcpy(void* dest, const void* src, size_t n) {
+    unsigned char* d = (unsigned char*)dest;
+    const unsigned char* s = (const unsigned char*)src;
+    for (size_t i = 0; i < n; ++i) {
+        d[i] = s[i];
+    }
+}
+
 #include "MAGIC.h"
 
 #include "libs/bare.h"
@@ -6,12 +20,49 @@
 #include "libs/basic_out.h"
 #include "libs/screen.h"
 #include "libs/keyboard.h"
+#include "libs/basic_draw.h"
+#include "libs/heap.h"
+
+#include <stdbool.h>
+
+typedef struct {
+    bool isInLowPowerMode;
+} _Kernel;
+
+volatile static _Kernel Kernel = {
+    .isInLowPowerMode = false
+};
+
+void initialize_system() {
+    register_screen(80, 25, 80 * 2, 16, (void *)VIDEO_MEMORY_BASE);
+
+    if (!Kernel.isInLowPowerMode) {
+        clear_screen();
+        ScreenDevice *screen = get_active_screen();
+        if (screen != NULL) {
+            draw_rectangle(screen,
+                           (int)(screen->width / 5),
+                           (int)(screen->height / 5),
+                           (int)(screen->width * 3 / 5),
+                           (int)(screen->height * 3 / 5),
+                           0xFF0000);
+        }
+    }
+
+    put_screen("NudliOS v" STRINGIFY(DEBUG_VERSION) " Build " STRINGIFY(DEBUG_BUILD_NUMBER) "\n\n");
+
+    put_screen("Initializing heap...\n");
+    heap_initialize();
+
+    put_screen("Initialization complete.\n");
+}
 
 void kernel_main(void)
 {
-    register_screen(80, 25, 80 * 2, 16, (void *)VIDEO_MEMORY_BASE);
-
-    put_screen("Hello, World!\n");
+    if (keyboard_read_status() == 0x41) {  // F7
+        Kernel.isInLowPowerMode = true;
+    }
+    initialize_system();
 
     int extended = 0;
     int pause_bytes = 0;

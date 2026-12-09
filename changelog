@@ -1,4 +1,6 @@
-v0.0.1:
+v0.0.1: [BUILD_NUMBER:109]
     - multi screen
     - fixes
+    - pre initialization screen
+    - low power mode
 v0: Initial

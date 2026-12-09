@@ -1,0 +1,7 @@
+pushd /mnt/d/MyApps/__LARGE/NudliOS
+
+cp build/bin/x86_64/kernel.elf iso/boot/kernel.elf
+
+grub-mkrescue -o build/bin/x86_64/nudlios.iso iso
+
+popd

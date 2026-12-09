@@ -37,6 +37,7 @@ HEADERS := $(SRC_DIR)/uart.h \
 		   $(SRC_DIR)/libs/bare.h \
 		   $(SRC_DIR)/libs/acpi.h \
 		   $(SRC_DIR)/libs/keyboard.h \
+		   $(SRC_DIR)/libs/basic_out.h \
 		   $(SRC_DIR)/libs/screen.h \
 		   $(SRC_DIR)/libs/string.h
 
@@ -61,7 +62,7 @@ $(X86_64_OBJ_DIR) $(X86_64_BIN_DIR):
 $(X86_64_OBJ_DIR)/kernel.o: $(SRC_DIR)/kernel.c $(HEADERS) | $(X86_64_OBJ_DIR)
 	$(X86_64_CC) $(X86_64_CFLAGS) -c $< -o $@
 
-$(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h | $(X86_64_OBJ_DIR)
+$(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h $(SRC_DIR)/libs/bare.h | $(X86_64_OBJ_DIR)
 	$(X86_64_CC) $(X86_64_CFLAGS) -c $< -o $@
 
 $(X86_64_OBJ_DIR)/boot.o: $(SRC_DIR)/boot_x86_64.s | $(X86_64_OBJ_DIR)

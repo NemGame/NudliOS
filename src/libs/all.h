@@ -1,5 +1,6 @@
 #include "bare.h"
 #include "string.h"
+#include "basic_out.h"
 #include "screen.h"
 #include "keyboard.h"
 #include "acpi.h"

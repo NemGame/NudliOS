@@ -62,5 +62,67 @@ void draw_rectangle(ScreenDevice* screen, int x, int y, int width, int height, u
     }
 }
 
+void draw_circle(ScreenDevice* screen, int centerX, int centerY, int radius, uint32_t color) {
+    if (screen == NULL || radius <= 0) {
+        return;
+    }
 
+    for (int y = -radius; y <= radius; ++y) {
+        for (int x = -radius; x <= radius; ++x) {
+            if (x * x + y * y <= radius * radius) {
+                draw_pixel(screen, centerX + x, centerY + y, color);
+            }
+        }
+    }
+}
+
+void draw_circle_fast(ScreenDevice* screen, int centerX, int centerY, int radius, uint32_t color) {
+    if (screen == NULL || radius <= 0) {
+        return;
+    }
+
+    int x = radius;
+    int y = 0;
+    int decisionOver2 = 1 - x;   // Decision criterion divided by 2 evaluated at x=r, y=0
+
+    while (y <= x) {
+        draw_pixel(screen, centerX + x, centerY + y, color);
+        draw_pixel(screen, centerX + y, centerY + x, color);
+        draw_pixel(screen, centerX - x, centerY + y, color);
+        draw_pixel(screen, centerX - y, centerY + x, color);
+        draw_pixel(screen, centerX - x, centerY - y, color);
+        draw_pixel(screen, centerX - y, centerY - x, color);
+        draw_pixel(screen, centerX + x, centerY - y, color);
+        draw_pixel(screen, centerX + y, centerY - x, color);
+        y++;
+        if (decisionOver2 <= 0) {
+            decisionOver2 += 2 * y + 1;   // Change in decision criterion for y -> y+1
+        } else {
+            x--;
+            decisionOver2 += 2 * (y - x) + 1;   // Change for y -> y+1 and x -> x-1
+        }
+    }
+}
+
+
+
+void basic_draw_screen_test(ScreenDevice* screen) {
+    if (screen == NULL) {
+        return;
+    }
+    put_screen("Testing basic drawing functions on screen ");
+    put_screen_int(screen->width);
+    put_screen("x");
+    put_screen_int(screen->height);
+    put_screen(".\n");
+
+    // Draw a red rectangle
+    draw_rectangle(screen, screen->width, 10, 100, 50, 0xFF0000);
+
+    // Draw a green circle
+    draw_circle(screen, 200, 200, 50, 0x00FF00);
+
+    // Draw a blue circle using the fast method
+    draw_circle_fast(screen, 400, 200, 50, 0x0000FF);
+}
 #endif // LIBS_BASIC_DRAW_H

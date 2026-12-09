@@ -17,9 +17,14 @@ static unsigned char keyboard_read_scancode(void)
     return _asm_inb(0x60);
 }
 
-static unsigned char keyboard_read_status(void)
+static int keyboard_try_read_scancode(void)
 {
-    return _asm_inb(0x64);
+    unsigned char status = _asm_inb(0x64);
+    if ((status & 0x01) == 0 || (status & 0x20) != 0) {
+        return -1;
+    }
+
+    return _asm_inb(0x60);
 }
 
 static void keyboard_restart(void)

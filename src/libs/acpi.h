@@ -369,4 +369,14 @@ static int acpi_power_off(void)
     return 1;
 }
 
+static bool is_power_connected(void) {
+    // ACPI0003 is the ACPI device ID for the power source (AC adapter) on many systems.
+    const unsigned char acpi_power_source_signature[4] = { 'A', 'C', 'P', 'I' };
+    const volatile struct acpi_sdt_header *acpi_power_source_table = acpi_find_table(acpi_power_source_signature);
+    if (acpi_power_source_table == 0) {
+        return false;
+    }
+    return true;
+}
+
 #endif

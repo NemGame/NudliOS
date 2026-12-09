@@ -14,6 +14,17 @@ void memcpy(void* dest, const void* src, size_t n) {
 
 #include "MAGIC.h"
 
+#include <stdbool.h>
+
+typedef struct {
+    bool isInLowPowerMode;
+    unsigned int cursor;
+} _Kernel;
+
+volatile static _Kernel Kernel = {
+    .isInLowPowerMode = false
+};
+
 #include "libs/bare.h"
 #include "libs/acpi.h"
 #include "libs/string.h"
@@ -23,34 +34,40 @@ void memcpy(void* dest, const void* src, size_t n) {
 #include "libs/basic_draw.h"
 #include "libs/heap.h"
 
-#include <stdbool.h>
+#include "libs/time.h"
 
-typedef struct {
-    bool isInLowPowerMode;
-} _Kernel;
-
-volatile static _Kernel Kernel = {
-    .isInLowPowerMode = false
-};
+#include "libs/pre_initialization.h"
 
 void initialize_system() {
-    register_screen(80, 25, 80 * 2, 16, (void *)VIDEO_MEMORY_BASE);
+    ScreenDevice *screen = get_active_screen();
+    if (screen != NULL) {
+        put_screen_("Screen initialized with ", screen, &Kernel.cursor);
+        put_screen_int(screen->width);
+        put_screen("x");
+        put_screen_int(screen->height);
+        put_screen(" resolution.\n");
+    }
+    open_pre_initialization_screen();
 
     if (!Kernel.isInLowPowerMode) {
         clear_screen();
-        ScreenDevice *screen = get_active_screen();
         if (screen != NULL) {
-            draw_rectangle(screen,
-                           (int)(screen->width / 5),
-                           (int)(screen->height / 5),
-                           (int)(screen->width * 3 / 5),
-                           (int)(screen->height * 3 / 5),
-                           0xFF0000);
+            // draw_rectangle(screen,
+            //                (int)(screen->width / 5),
+            //                (int)(screen->height / 5),
+            //                (int)(screen->width * 3 / 5),
+            //                (int)(screen->height * 3 / 5),
+            //                0xFF0000);
+            basic_draw_screen_test(screen);
         }
+    } else {
+        put_screen("System is in low power mode. Skipping screen test.\n");
     }
 
+    Kernel.cursor = (screen->height - 1) * screen->width;
     put_screen("NudliOS v" STRINGIFY(DEBUG_VERSION) " Build " STRINGIFY(DEBUG_BUILD_NUMBER) "\n\n");
 
+    Kernel.cursor = screen->width * 2;
     put_screen("Initializing heap...\n");
     heap_initialize();
 
@@ -59,9 +76,7 @@ void initialize_system() {
 
 void kernel_main(void)
 {
-    if (keyboard_read_status() == 0x41) {  // F7
-        Kernel.isInLowPowerMode = true;
-    }
+    register_screen(80, 25, 80 * 2, 16, (void *)VIDEO_MEMORY_BASE);
     initialize_system();
 
     int extended = 0;

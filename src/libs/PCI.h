@@ -4,6 +4,8 @@
 #include "bare.h"
 #include "basic_out.h"
 
+#include "screen.h"
+
 static inline void put_screen(const char *str);
 static inline void put_screen_int(int value);
 

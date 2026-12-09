@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "../MAGIC.h"
-#include "PCI.h"
 
 typedef struct {
     uint32_t id;
@@ -16,6 +15,9 @@ typedef struct {
     void* framebuffer;   // Physical or virtual memory address
     bool active;
 } ScreenDevice;
+
+#include "PCI.h"
+
 
 static ScreenDevice screens[MAX_SCREENS];
 static uint32_t screen_count = 0;

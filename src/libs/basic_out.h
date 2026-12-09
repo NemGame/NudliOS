@@ -18,32 +18,27 @@ static void put_screen__x86_64(const char *str)
 }
 #endif
 
-#if defined(__x86_64__)
-static void put_screen(const char *str)
-{
-    static unsigned int cursor;
-    ScreenDevice *screen = get_active_screen();
+static void put_screen_(const char *str, ScreenDevice *screen, volatile unsigned int *cursor) {
     if (screen == NULL) return;
     volatile unsigned short *video_memory = (volatile unsigned short *)screen->framebuffer;
     unsigned int cell_count = screen->width * screen->height;
 
     while (*str) {
         if (*str == '\n') {
-            cursor = (cursor / screen->width + 1) * screen->width;
+            *cursor = (*cursor / screen->width + 1) * screen->width;
         } else {
-            if (cursor >= cell_count) {
-                cursor = 0;
+            if (*cursor >= cell_count) {
+                *cursor = 0;
             }
-            video_memory[cursor++] = (unsigned short)(0x0f00 | (unsigned char)*str);
+            video_memory[(*cursor)++] = (unsigned short)(0x0f00 | (unsigned char)*str);
         }
         ++str;
     }
 }
-#elif defined(__aarch64__)
-static void put_screen(const char *str) {
-    put_uart(str);
+static void put_screen(const char *str)
+{
+    put_screen_(str, get_active_screen(), &Kernel.cursor);
 }
-#endif
 
 static void put_screen_int(int value) {
     char buffer[12]; // Enough to hold -2147483648 and null terminator
@@ -82,6 +77,7 @@ static void clear_screen(void)
     for (unsigned int i = 0; i < screen->width * screen->height; ++i) {
         video_memory[i] = (unsigned short)(0x0f00 | ' ');
     }
+    Kernel.cursor = 0;
 }
 
 #endif

@@ -2,6 +2,8 @@ v0.0.2:
     - Heap test
     - filestructure completely changed
     - bootloader-check
+    - [BUILD_NUMBER:70]:
+        - Fixed the ELF and ISO size regression caused by an unused PCI device table being embedded in the initialized kernel state; this made the zero-filled table part of the ELF file and slowed boot-time loading.
 v0.0.1: [BUILD_NUMBER:109]
     - multi screen
     - fixes

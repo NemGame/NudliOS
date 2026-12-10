@@ -24,8 +24,6 @@ typedef struct {
     uintptr_t multiboot_information_struct_address;
     BootloaderType bootloader_type;
     uint32_t bootloader_magic;
-    PCI_Device pci_devices[MAX_PCI_BUSES * 32 * 8]; // 256 buses, 32 devices per bus, 8 functions per device
-    uint32_t pci_device_count;
 } _Kernel;
 
 volatile static _Kernel Kernel = {

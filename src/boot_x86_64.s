@@ -1,4 +1,4 @@
-.section .multiboot2
+.section .multiboot2,"a"
 .align 8
 multiboot2_header_start:
     .long 0xe85250d6

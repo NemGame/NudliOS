@@ -1,26 +1,14 @@
-#ifndef LIBS_SCREEN_H
-#define LIBS_SCREEN_H
+#ifndef LIBS_SCREEN_C
+#define LIBS_SCREEN_C
 
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include "../MAGIC.h"
 
-typedef struct {
-    uint32_t id;
-    uint32_t width;
-    uint32_t height;
-    uint32_t pitch;      // Bytes per scanline
-    uint32_t bpp;        // Bits per pixel
-    void* framebuffer;   // Physical or virtual memory address
-    bool active;
-} ScreenDevice;
+#include "headers/PCI.h"
 
-#include "PCI.h"
-
-
-static ScreenDevice screens[MAX_SCREENS];
-static uint32_t screen_count = 0;
+#include "headers/screen.h"
 
 static inline void register_screen(uint32_t width, uint32_t height, uint32_t pitch, uint32_t bpp, void* fb_addr) {
     if (screen_count >= MAX_SCREENS) return;
@@ -89,4 +77,4 @@ static inline void discover_screens(void) {  // TODO: IMPLEMENT
     */
 }
 
-#endif // LIBS_SCREEN_H
+#endif // LIBS_SCREEN_C

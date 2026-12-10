@@ -1,28 +1,10 @@
-#ifndef LIBS_HEAP_H
-#define LIBS_HEAP_H
+#ifndef LIBS_HEAP_C
+#define LIBS_HEAP_C
 
 #include <stddef.h>
 #include <stdint.h>
 
-#define KERNEL_HEAP_SIZE (1024u * 1024u)
-
-typedef union HeapBlock HeapBlock;
-
-union HeapBlock {
-    struct {
-        size_t size;
-        HeapBlock *next;
-        int is_free;
-    } info;
-    max_align_t alignment;
-};
-
-static union {
-    max_align_t alignment;
-    unsigned char bytes[KERNEL_HEAP_SIZE];
-} kernel_heap_storage;
-
-static HeapBlock *kernel_heap_first_block;
+#include "headers/heap.h"
 
 static inline size_t heap_align_size(size_t size)
 {

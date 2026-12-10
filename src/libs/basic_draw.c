@@ -1,8 +1,9 @@
-#ifndef LIBS_BASIC_DRAW_H
-#define LIBS_BASIC_DRAW_H
+#ifndef LIBS_BASIC_DRAW_C
+#define LIBS_BASIC_DRAW_C
 
+#include <stddef.h>
 
-#include "screen.h"
+#include "headers/screen.h"
 
 static inline uint8_t color_to_vga(uint32_t color)
 {
@@ -116,13 +117,20 @@ void basic_draw_screen_test(ScreenDevice* screen) {
     put_screen_int(screen->height);
     put_screen(".\n");
 
-    // Draw a red rectangle
-    draw_rectangle(screen, screen->width, 10, 100, 50, 0xFF0000);
+    // Draw a blue rectangle covering the entire screen
+    draw_rectangle(screen, 0, 0, screen->width, screen->height, 0x0000FF);
+
+    draw_rectangle(screen,
+                    (int)(screen->width / 5),
+                    (int)(screen->height / 5),
+                    (int)(screen->width * 3 / 5),
+                    (int)(screen->height * 3 / 5),
+                    0xFF0000);
 
     // Draw a green circle
-    draw_circle(screen, 200, 200, 50, 0x00FF00);
+    draw_circle(screen, screen->width / 2, screen->height / 2, screen->width / 4, 0x00FF00);
 
     // Draw a blue circle using the fast method
     draw_circle_fast(screen, 400, 200, 50, 0x0000FF);
 }
-#endif // LIBS_BASIC_DRAW_H
+#endif // LIBS_BASIC_DRAW_C

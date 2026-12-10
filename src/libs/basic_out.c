@@ -1,9 +1,12 @@
-#ifndef LIBS_BASIC_OUT_H
-#define LIBS_BASIC_OUT_H
+#ifndef LIBS_BASIC_OUT_C
+#define LIBS_BASIC_OUT_C
 
 #include "../uart.h"
 
-#include "screen.h"
+#include <stddef.h>
+
+#include "../kernel.h"
+#include "headers/screen.h"
 
 #if defined(__x86_64__)
 static void put_screen__x86_64(const char *str)
@@ -66,6 +69,19 @@ static void put_screen_int(int value) {
         buffer[i - j - 1] = temp;
     }
 
+    put_screen(buffer);
+}
+
+static void put_screen_ptr(void *ptr) {
+    uintptr_t value = (uintptr_t)ptr;
+    char buffer[19]; // Enough to hold "0x" + 16 hex digits + null terminator
+    buffer[0] = '0';
+    buffer[1] = 'x';
+    for (int i = 0; i < 16; ++i) {
+        int digit = (value >> (60 - i * 4)) & 0xF;
+        buffer[2 + i] = (digit < 10) ? ('0' + digit) : ('a' + digit - 10);
+    }
+    buffer[18] = '\0';
     put_screen(buffer);
 }
 

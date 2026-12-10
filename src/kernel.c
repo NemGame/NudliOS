@@ -1,42 +1,27 @@
-#define STRINGIFY_IMPL(value) #value
-#define STRINGIFY(value) STRINGIFY_IMPL(value)
-#include <stddef.h>
-#include "libs/heap.h"
-#define new(T, N) ((T*)kmalloc(sizeof(T) * (N)))
-
-void memcpy(void* dest, const void* src, size_t n) {
-    unsigned char* d = (unsigned char*)dest;
-    const unsigned char* s = (const unsigned char*)src;
-    for (size_t i = 0; i < n; ++i) {
-        d[i] = s[i];
-    }
-}
+#include "kernel.h"
 
 #include "MAGIC.h"
 
 #include <stdbool.h>
 
-typedef struct {
-    bool isInLowPowerMode;
-    unsigned int cursor;
-} _Kernel;
+#include "libs/headers/_.h"
 
-volatile static _Kernel Kernel = {
-    .isInLowPowerMode = false
-};
+#include "libs/bare.c"
+#include "libs/systeminfo.c"
 
-#include "libs/bare.h"
-#include "libs/acpi.h"
-#include "libs/string.h"
-#include "libs/basic_out.h"
-#include "libs/screen.h"
-#include "libs/keyboard.h"
-#include "libs/basic_draw.h"
-#include "libs/heap.h"
+#include "libs/acpi.c"
+#include "libs/string.c"
+#include "libs/basic_out.c"
+#include "libs/screen.c"
+#include "libs/keyboard.c"
+#include "libs/basic_draw.c"
+#include "libs/heap.c"
 
-#include "libs/time.h"
+#include "libs/time.c"
 
-#include "libs/pre_initialization.h"
+#include "libs/pre_initialization.c"
+
+#include "libs/test/heap.h"
 
 void initialize_system() {
     ScreenDevice *screen = get_active_screen();
@@ -52,12 +37,6 @@ void initialize_system() {
     if (!Kernel.isInLowPowerMode) {
         clear_screen();
         if (screen != NULL) {
-            // draw_rectangle(screen,
-            //                (int)(screen->width / 5),
-            //                (int)(screen->height / 5),
-            //                (int)(screen->width * 3 / 5),
-            //                (int)(screen->height * 3 / 5),
-            //                0xFF0000);
             basic_draw_screen_test(screen);
         }
     } else {
@@ -67,11 +46,40 @@ void initialize_system() {
     Kernel.cursor = (screen->height - 1) * screen->width;
     put_screen("NudliOS v" STRINGIFY(DEBUG_VERSION) " Build " STRINGIFY(DEBUG_BUILD_NUMBER) "\n\n");
 
-    Kernel.cursor = screen->width * 2;
+    Kernel.cursor = screen->width * (Kernel.isInLowPowerMode ? 2 : 0);
+    put_screen("Bootloader type: ");
+    switch (Kernel.bootloader_type) {
+        case MULTIBOOT1:
+            put_screen("Multiboot 1 (");
+            break;
+        case MULTIBOOT2:
+            put_screen("Multiboot 2 (");
+            break;
+        default:
+            put_screen("Unknown (");
+            break;
+    }
+    put_screen_ptr((void *)(uintptr_t)Kernel.bootloader_magic);
+    put_screen(")\n");
+    put_screen("Multiboot information structure address: ");
+    put_screen_ptr((void*)Kernel.multiboot_information_struct_address);
+    put_screen("\n");
+
+    put_screen("CPU: ");
+    put_screen(get_cpu_info());
+    put_screen("\n");
+
     put_screen("Initializing heap...\n");
     heap_initialize();
+    test_heap();
 
     put_screen("Initialization complete.\n");
+}
+
+void kernel_pre(uint32_t bootloader_magic, uint32_t multiboot_info_address) {
+    Kernel.bootloader_type = (BootloaderType)bootloader_magic;
+    Kernel.bootloader_magic = bootloader_magic;
+    Kernel.multiboot_information_struct_address = multiboot_info_address;
 }
 
 void kernel_main(void)
@@ -95,8 +103,8 @@ void kernel_main(void)
         extended = 0;
 
         char buffer[11];
-        put_screen(toHexString((int)keycode, buffer));
-        put_screen("\n");
+        // put_screen(toHexString((int)keycode, buffer));
+        // put_screen("\n");
 
         if (keycode == 0xe049) {  // PageUp
             put_screen("Powering off...\n");

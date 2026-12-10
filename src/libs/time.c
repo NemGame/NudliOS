@@ -1,5 +1,8 @@
-#ifndef LIBS_TIME_H
-#define LIBS_TIME_H
+#ifndef LIBS_TIME_C
+#define LIBS_TIME_C
+
+#include <stdint.h>
+#include <stddef.h>
 
 static inline void delay(unsigned int cycles) {
     volatile unsigned int start = 0;
@@ -42,4 +45,4 @@ static void sleep(unsigned int deciseconds) {
     sleepc(deciseconds, NULL);
 }
 
-#endif // LIBS_TIME_H
+#endif // LIBS_TIME_C

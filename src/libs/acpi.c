@@ -1,34 +1,9 @@
-#ifndef LIBS_ACPI_H
-#define LIBS_ACPI_H
+#ifndef LIBS_ACPI_C
+#define LIBS_ACPI_C
 
-#include "bare.h"
+#include "headers/bare.h"
 
-#define ACPI_PHYS_LIMIT 0x40000000UL
-#define ACPI_MAX_TABLE_SIZE 0x100000UL
-
-struct acpi_rsdp {
-    unsigned char signature[8];
-    unsigned char checksum;
-    unsigned char oem_id[6];
-    unsigned char revision;
-    unsigned int rsdt_address;
-    unsigned int length;
-    unsigned long long xsdt_address;
-    unsigned char extended_checksum;
-    unsigned char reserved[3];
-} __attribute__((packed));
-
-struct acpi_sdt_header {
-    unsigned char signature[4];
-    unsigned int length;
-    unsigned char revision;
-    unsigned char checksum;
-    unsigned char oem_id[6];
-    unsigned char oem_table_id[8];
-    unsigned int oem_revision;
-    unsigned int creator_id;
-    unsigned int creator_revision;
-} __attribute__((packed));
+#include "headers/acpi.h"
 
 static unsigned int acpi_read_u32(const volatile unsigned char *data)
 {

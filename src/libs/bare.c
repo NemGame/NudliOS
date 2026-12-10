@@ -1,5 +1,5 @@
-#ifndef LIBS_BARE_H
-#define LIBS_BARE_H
+#ifndef LIBS_BARE_C
+#define LIBS_BARE_C
 
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -81,4 +81,4 @@ static inline unsigned int _asm_inl(unsigned short port) {
     #endif
 }
 
-#endif // LIBS_BARE_H
+#endif // LIBS_BARE_C

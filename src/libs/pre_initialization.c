@@ -1,10 +1,10 @@
-#ifndef LIBS_PRE_INITIALIZATION_H
-#define LIBS_PRE_INITIALIZATION_H
+#ifndef LIBS_PRE_INITIALIZATION_C
+#define LIBS_PRE_INITIALIZATION_C
 
-#include "bare.h"
-#include "basic_out.h"
-#include "basic_draw.h"
-#include "keyboard.h"
+#include "headers/bare.h"
+#include "headers/basic_out.h"
+#include "headers/basic_draw.h"
+#include "headers/keyboard.h"
 
 int wait_for_boot_f7_check() {
     int scancode = keyboard_try_read_scancode();
@@ -41,4 +41,4 @@ void open_pre_initialization_screen() {
     clear_screen();
 }
 
-#endif // LIBS_PRE_INITIALIZATION_H
+#endif // LIBS_PRE_INITIALIZATION_C

@@ -1,56 +1,17 @@
-#ifndef LIBS_PCI_H
-#define LIBS_PCI_H
+#ifndef LIBS_PCI_C
+#define LIBS_PCI_C
 
-#include "bare.h"
-#include "basic_out.h"
+#include <stddef.h>
+#include <stdint.h>
 
-#include "screen.h"
+#include "headers/bare.h"
+#include "headers/basic_out.h"
+
+#include "headers/screen.h"
+#include "headers/PCI.h"
 
 static inline void put_screen(const char *str);
 static inline void put_screen_int(int value);
-
-typedef union PCI_Device {
-    struct {
-        uint8_t bus;
-        uint8_t slot;
-        uint8_t func;
-
-        uint16_t* vendor_id;
-        uint16_t* device_id;
-
-        uint16_t* command;
-        uint16_t* status;
-
-        uint8_t* revision_id;
-        uint8_t* class_code[3]; // 3 bytes: base class, sub-class, ?programming interface
-
-        uint8_t* cache_line_size;
-        uint8_t* latency_timer;
-        uint8_t* header_type;
-        uint8_t* BIST;
-
-        uint8_t* base_address_registers[6]; // 6 BARs
-
-        uint32_t* cardbus_cis_pointer;
-
-        uint16_t* subsystem_vendor_id;
-        uint16_t* subsystem_id;
-
-        uint32_t* expansion_rom_base_address;
-
-        uint8_t* capabilities_pointer;
-        uint8_t* reserved_[3];
-
-        uint8_t* interrupt_line;
-        uint8_t* interrupt_pin;
-        uint8_t* min_grant;
-        uint8_t* max_latency;
-    };
-    struct {
-        uint8_t header[3];
-        uint8_t raw[64]; // Size of standard PCI configuration space
-    };
-} PCI_Device;
 
 PCI_Device pci_devices[MAX_PCI_BUSES * 32 * 8]; // Max 256 buses, 32 slots, 8 functions
 uint32_t pci_device_count = 0;
@@ -101,6 +62,17 @@ static inline void scan_pci_bus(int bus, void (*callback)(uint8_t bus, uint8_t s
     }
 }
 
+static inline PCI_Device** scan_all_pci_buses(uint32_t* device_count) {
+    PCI_Device** found_devices = new(PCI_Device*, MAX_PCI_BUSES * 32 * 8);
+    if (found_devices == NULL) return NULL;
+    uint32_t found_count = 0;
 
+    for (uint8_t bus = 0; bus < MAX_PCI_BUSES; bus++) {
+        scan_pci_bus(bus, NULL, &found_devices, &found_count);
+    }
+
+    *device_count = found_count;
+    return found_devices;
+}
 
 #endif

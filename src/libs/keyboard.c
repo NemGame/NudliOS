@@ -1,7 +1,7 @@
-#ifndef LIBS_KEYBOARD_H
-#define LIBS_KEYBOARD_H
+#ifndef LIBS_KEYBOARD_C
+#define LIBS_KEYBOARD_C
 
-#include "bare.h"
+#include "headers/bare.h"
 
 static unsigned char keyboard_read_scancode(void)
 {
@@ -39,4 +39,4 @@ static void keyboard_restart(void)
     }
 }
 
-#endif // LIBS_KEYBOARD_H
+#endif // LIBS_KEYBOARD_C

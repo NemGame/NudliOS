@@ -26,6 +26,9 @@ _start:
     cli
     movl $stack_top, %esp
 
+    movl %eax, saved_multiboot_magic
+    movl %ebx, saved_multiboot_info
+
     movl $pdpt_table, %eax
     orl $0x03, %eax
     movl %eax, pml4_table
@@ -45,7 +48,7 @@ page_directory_init:
     loop page_directory_init
 
     movl %cr4, %eax
-    orl $0x20, %eax
+    orl $0x620, %eax
     movl %eax, %cr4
 
     movl $pml4_table, %eax
@@ -58,6 +61,8 @@ page_directory_init:
 
     lgdt gdt64_pointer
     movl %cr0, %eax
+    andl $0xfffffff3, %eax
+    orl $0x00000022, %eax
     orl $0x80000000, %eax
     movl %eax, %cr0
     ljmp $0x08, $long_mode_start
@@ -70,6 +75,9 @@ long_mode_start:
     movw %ax, %ss
     movabsq $stack_top, %rsp
     xorq %rbp, %rbp
+    movl saved_multiboot_magic(%rip), %edi
+    movl saved_multiboot_info(%rip), %esi
+    call kernel_pre
     call kernel_main
 
 halt:
@@ -94,6 +102,11 @@ pdpt_table:
     .skip 4096
 page_directory:
     .skip 4096
+.align 4
+saved_multiboot_magic:
+    .long 0
+saved_multiboot_info:
+    .long 0
 .align 16
 stack_bottom:
     .skip 16384

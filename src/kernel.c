@@ -23,6 +23,37 @@
 
 #include "libs/test/heap.h"
 
+#include "libs/PCI.c"
+
+void load_pci_devices() {
+    uint32_t device_count = 0;
+    PCI_Device** devices = scan_all_pci_buses(&device_count);
+    if (devices == NULL) {
+        put_screen("PCI scan failed: unable to allocate memory.\n");
+        return;
+    }
+
+    PCI_Device* device_data = device_count == 0 ? NULL : new(PCI_Device, device_count);
+    if (device_count != 0 && device_data == NULL) {
+        for (uint32_t i = 0; i < device_count; i++) {
+            kfree(devices[i]);
+        }
+        kfree(devices);
+        put_screen("PCI scan failed: unable to allocate memory.\n");
+        return;
+    }
+
+    for (uint32_t i = 0; i < device_count; i++) {
+        device_data[i] = *devices[i];
+        kfree(devices[i]);
+    }
+    kfree(devices);
+
+    Kernel.pci_devices.data = device_data;
+    Kernel.pci_devices.size = device_count;
+    Kernel.pci_devices.capacity = device_count;
+}
+
 void initialize_system() {
     ScreenDevice *screen = get_active_screen();
     if (screen != NULL) {
@@ -72,6 +103,9 @@ void initialize_system() {
     put_screen("Initializing heap...\n");
     heap_initialize();
     test_heap();
+
+    put_screen("Scanning PCI devices...\n");
+    load_pci_devices();
 
     put_screen("Initialization complete.\n");
 }

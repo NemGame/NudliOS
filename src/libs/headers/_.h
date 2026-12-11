@@ -10,3 +10,4 @@
 #include "string.h"
 #include "systeminfo.h"
 #include "time.h"
+#include "vector.h"

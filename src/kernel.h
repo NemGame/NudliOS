@@ -8,8 +8,11 @@
 
 void memcpy(void* dest, const void* src, size_t n);
 
+#include "libs/headerless/PCI_ids.c"
+
 #include "MAGIC.h"
 #include "libs/headers/PCI.h"
+#include "libs/headers/vector.h"
 
 typedef enum {
     MULTIBOOT1 = MULTIBOOT1_ID,
@@ -24,6 +27,7 @@ typedef struct {
     uintptr_t multiboot_information_struct_address;
     BootloaderType bootloader_type;
     uint32_t bootloader_magic;
+    vector_PCI_Device pci_devices;
 } _Kernel;
 
 volatile static _Kernel Kernel = {

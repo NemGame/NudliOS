@@ -3,16 +3,16 @@
 
 #define STRINGIFY_IMPL(value) #value
 #define STRINGIFY(value) STRINGIFY_IMPL(value)
-#include "libs/headers/heap.h"
+#include "kernel/headers/heap.h"
 #define new(T, N) ((T*)kmalloc(sizeof(T) * (N)))
 
 void memcpy(void* dest, const void* src, size_t n);
 
-#include "libs/headerless/PCI_ids.c"
+#include "kernel/headerless/PCI_ids.c"
 
 #include "MAGIC.h"
-#include "libs/headers/PCI.h"
-#include "libs/headers/vector.h"
+#include "kernel/headers/PCI.h"
+#include "kernel/headers/vector.h"
 
 typedef enum {
     MULTIBOOT1 = MULTIBOOT1_ID,

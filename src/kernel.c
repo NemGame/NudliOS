@@ -4,26 +4,26 @@
 
 #include <stdbool.h>
 
-#include "libs/headers/_.h"
+#include "kernel/headers/_.h"
 
-#include "libs/bare.c"
-#include "libs/systeminfo.c"
+#include "kernel/bare.c"
+#include "kernel/systeminfo.c"
 
-#include "libs/acpi.c"
-#include "libs/string.c"
-#include "libs/basic_out.c"
-#include "libs/screen.c"
-#include "libs/keyboard.c"
-#include "libs/basic_draw.c"
-#include "libs/heap.c"
+#include "kernel/acpi.c"
+#include "kernel/string.c"
+#include "kernel/basic_out.c"
+#include "kernel/screen.c"
+#include "kernel/keyboard.c"
+#include "kernel/basic_draw.c"
+#include "kernel/heap.c"
 
-#include "libs/time.c"
+#include "kernel/time.c"
 
-#include "libs/pre_initialization.c"
+#include "kernel/pre_initialization.c"
 
-#include "libs/test/heap.h"
+#include "kernel/test/heap.h"
 
-#include "libs/PCI.c"
+#include "kernel/PCI.c"
 
 void load_pci_devices() {
     uint32_t device_count = 0;

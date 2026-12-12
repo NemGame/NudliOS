@@ -34,7 +34,7 @@ X86_64_KERNEL := $(X86_64_BIN_DIR)/kernel_v$(VERSION).elf
 
 x86_64: $(X86_64_KERNEL)
 
-HEADERS := $(SRC_DIR)/libs/headers/_.h
+HEADERS := $(SRC_DIR)/kernel/headers/_.h
 
 kernel.o: $(SRC_DIR)/kernel.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -57,7 +57,7 @@ $(X86_64_OBJ_DIR) $(X86_64_BIN_DIR):
 $(X86_64_OBJ_DIR)/kernel.o: $(SRC_DIR)/kernel.c $(HEADERS) | $(X86_64_OBJ_DIR)
 	$(X86_64_CC) $(X86_64_CFLAGS) -c $< -o $@
 
-$(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h $(SRC_DIR)/libs/bare.c | $(X86_64_OBJ_DIR)
+$(X86_64_OBJ_DIR)/uart.o: $(SRC_DIR)/uart_x86_64.c $(SRC_DIR)/uart.h $(SRC_DIR)/kernel/bare.c | $(X86_64_OBJ_DIR)
 	$(X86_64_CC) $(X86_64_CFLAGS) -c $< -o $@
 
 $(X86_64_OBJ_DIR)/boot.o: $(SRC_DIR)/boot_x86_64.s | $(X86_64_OBJ_DIR)

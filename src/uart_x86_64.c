@@ -1,7 +1,7 @@
 #include "uart.h"
 
-#include "libs/headers/bare.h"
-#include "libs/bare.c"
+#include "kernel/headers/bare.h"
+#include "kernel/bare.c"
 
 #define COM1 0x3f8
 

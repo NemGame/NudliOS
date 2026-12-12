@@ -54,17 +54,17 @@ static inline bool scan_pci_bus(int bus, void (*callback)(uint8_t bus, uint8_t s
             if (vendor_id == 0xFFFF) {
                 continue;
             }
-            uint16_t device_id = (uint16_t)(reg0 >> 16);
-            const char* device_name = get_pci_device_name(vendor_id, device_id);
-            put_screen("Found device at bus ");
-            put_screen_int(pci_bus);
-            put_screen(", slot ");
-            put_screen_int(slot);
-            put_screen(", func ");
-            put_screen_int(func);
-            put_screen(": ");
-            put_screen(device_name);
-            put_screen("\n");
+            // uint16_t device_id = (uint16_t)(reg0 >> 16);
+            // const char* device_name = get_pci_device_name(vendor_id, device_id);
+            // put_screen("Found device at bus ");
+            // put_screen_int(pci_bus);
+            // put_screen(", slot ");
+            // put_screen_int(slot);
+            // put_screen(", func ");
+            // put_screen_int(func);
+            // put_screen(": ");
+            // put_screen(device_name);
+            // put_screen("\n");
 
             PCI_Device* device = new(PCI_Device, 1);
             if (device == NULL) {
